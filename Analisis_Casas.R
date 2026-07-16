@@ -28,6 +28,9 @@ summary(houses)
 
 ## Conocer las variables más importantes para la predicción
 
+# ---------------------
+# Variables categóricas
+# --------------------
 
 # Condición general del sótano.
 # Ex	Excellent (0)
@@ -64,3 +67,137 @@ table(houses$BsmtFinType1)
 #1	Muy mala (2)
 table(houses$OverallQual)
 
+
+
+# Capacidad de carros que se pueden guardar en el garaje
+# 0 (76) (No tiene garaje o el garaje es demasiado pequeño)
+# 1 (407)
+# 2 (770)
+# 3 (193)
+# 4 (11)
+# 5 (1)
+table(houses$GarageCars)
+
+
+
+
+
+
+# Calidad del garaje de la casa
+#Ex	Excellent (0)
+#Gd	Good (10)
+#TA	Typical/Average (1293)
+#Fa	Fair-Regular (76)
+#Po	Poor (2)
+#NA	No Garage (0?)
+table(houses$GarageQual)
+sum(is.na(houses$GarageQual))
+
+# Año de construcción
+# 2007: 60
+# 2005: 78
+# 2010: 2
+# 1968: 23
+# 1967: 25
+# 1879: 1
+# 1940: 18
+table(houses$YearBuilt)
+summary(houses$YearBuilt)
+
+
+# Número de chimeneas
+# 0 -> 730
+# 1 -> 618
+# 2 -> 104
+# 3 -> 6
+# 4 -> 1
+table(houses$Fireplaces)
+
+# Número de baños completos encima del sótano. 
+# 0 -> 3
+# 1 -> 659
+# 2 -> 762
+# 3 -> 31
+# 4 -> 4
+table(houses$FullBath)
+
+
+# Calidad de material del exterior
+# Ex	Excellent (55)
+# Gd	Good (491)
+# TA	Average/Typical (892)
+# Fa	Regular (21)
+# Po	Poor (0)
+table(houses$ExterQual)
+
+# Calidad de la cocina
+# Excelente 105
+# Buena 565
+# Promedio 757
+# Regular 31
+# Mala 0
+table(houses$KitchenQual)
+
+
+
+## -------------------
+## Variables numéricas
+## -------------------
+
+# Tamaño del garaje en pies cuadrados
+# Min 0.0
+# 1st Qu: 318
+# Avergae: 472-480
+# 3rd Qu: 576
+# Max: 1488
+#CONTIENE UN NA's
+summary(houses$GarageArea)
+
+
+
+# Área habitable sobre el nivel del suelo en area square feet (pies cuadrados)
+# Min: 407
+# 1st Qu: 1118
+# Average: 1432-1486
+# 3st Qu: 1721
+# Max: 5092
+summary(houses$GrLivArea)
+
+# Tamaño del terreno en pies cuadrados
+# Min: 1470
+# 1st Qu: 7391
+# Average: 9399-9818
+# 3rd Qu: 11518
+# Max: 56600
+summary(houses$LotArea)
+
+
+# Área de la mampostería en pies cuadrados
+# área del revestimiento de mampostería (ladrillo, piedra o similar)
+# que cubre parte de la fachada de la casa
+
+# Min: 0
+# 1st Qu: 0
+# Average: 100.7
+# Median: 0 (Al menos la mitad de las casas no tienen revestimiento de mampostería!)
+# 3rd Qu: 164
+# Max: 1290 
+summary(houses$MasVnrArea)
+
+
+# Pies cuadrados del área del primer piso
+# Min: 407
+# 1st Qu: 873
+# Average: 1079-1156
+# 3rd Qu: 1382
+# Max: 5095
+summary(houses$X1stFlrSF)
+
+# Pies cuadrados del área del segundo piso
+# Min: 0
+# 1st Qu: 0
+# Average: 326
+# Median: 0 (Al menos la mitad de las casas no tienen segundo piso!)
+# 3rd Qu: 676
+# Max: 1862
+summary(houses$X2ndFlrSF)
