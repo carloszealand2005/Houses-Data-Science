@@ -139,6 +139,63 @@ table(houses$ExterQual)
 table(houses$KitchenQual)
 
 
+# Número de habitaciones por encima del sótano
+# 0: 2
+# 1: 53
+# 2: 384
+# 3: 792
+# 4: 187
+# 5: 27
+# 6: 14
+table(houses$Bedroom)
+
+
+# 3: 8
+# 4: 99
+# 5: 308
+# 6: 442
+# 7: 320
+# 8: 160
+# 9: 68
+# 10: 33
+# 11: 14
+# 12: 5
+# 13: 1
+# 15: 1
+table(houses$TotRmsAbvGrd)
+
+# La 'Driveway' está pavimentada. 
+# NO: 126, PARCIALMENTE: 32, SÍ: 1301
+table(houses$PavedDrive)
+
+
+# Que tan plano es el terreno
+# Lvl Totalmente plano (puede tener ligeras subidas): 1311
+# Bnk: Ligera subida notable de la calle a la casa: 54
+# HLS: Subida e irregularidades considerables de punta a punt: 70
+# Low: Terreno con depresión: 24
+table(houses$LandContour)
+
+
+# Condición general de la casa
+# 10 Muy Excelente: 0
+# 9 Excelente: 19
+# ...
+# 6: 279
+# 5: 824
+# 1: 6
+table(houses$OverallCond)
+
+
+# Inclinación del terreno
+# Ligera inclinación o no inclinación: 1396
+# Moderada: 60
+# Severa: 3
+table(houses$LandSlope)
+
+
+# Altura del sótano
+table(houses$BsmtQual)
 
 ## -------------------
 ## Variables numéricas

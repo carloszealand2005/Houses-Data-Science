@@ -37,7 +37,49 @@ housesWithPrice$GarageQual[is.na(housesWithPrice$GarageQual)] = "NONE"
 # Agregar a la calidad del sótano terminado a valor NONE a los que son N.A
 housesWithPrice$BsmtFinType1[is.na(housesWithPrice$BsmtFinType1)] = "NONE"
 
+# Agregar 0 a los que sean habitaciones N.A
+housesWithPrice$Bedroom[is.na(housesWithPrice$Bedroom)] = 0
+
+# Transformar en No Garage los que son 
+housesWithPrice$GarageFinish[is.na(housesWithPrice$GarageFinish)] = "No Garage"
+
+housesWithPrice$BsmtQual[is.na(housesWithPrice$BsmtQual)] = "No basement"
+
 str(housesWithPrice)
+
+
+# Ingeniería de variables
+
+# Crear una variable que calcule el total del área del sótano y del primer/segundo piso
+housesWithPrice$TotalSF = housesWithPrice$TotalBsmtSF + housesWithPrice$X1stFlrSF + housesWithPrice$X2ndFlrSF
+
+
+housesWithPrice$TotalBath =
+  housesWithPrice$FullBath +
+  0.5*housesWithPrice$HalfBath +
+  housesWithPrice$BsmtFullBath +
+  0.5*housesWithPrice$BsmtHalfBath
+
+
+housesWithPrice$HouseAge =
+  housesWithPrice$YrSold - housesWithPrice$YearBuilt
+
+housesWithPrice$RemodAge =
+  housesWithPrice$YrSold -
+  housesWithPrice$YearRemodAdd
+
+housesWithPrice$OutdoorArea =
+  housesWithPrice$WoodDeckSF +
+  housesWithPrice$OpenPorchSF +
+  housesWithPrice$ScreenPorch +
+  housesWithPrice$EnclosedPorch +
+  housesWithPrice$PoolArea
+
+
+housesWithPrice$QualityArea =
+  housesWithPrice$OverallQual * housesWithPrice$TotalSF
+
+
 # ----------
 # Predicción
 # ---------
@@ -54,41 +96,27 @@ train_data = housesWithPrice[train_index, ] # Datos de entrenamiento. Selecciona
 test_data = housesWithPrice[-train_index, ] # Datos de prueba. Los que no fueron seleccionados aleatoriamente 
 
 
-# Ajustar modelo random Forest
 set.seed(88)
-
-
 rf_model = randomForest(SalePrice ~ OverallQual + GrLivArea + GarageCars +
-                          TotalBsmtSF +
-                          KitchenQual + GarageArea + FullBath + 
-                          ExterQual + Fireplaces + X1stFlrSF +
-                          X2ndFlrSF + YearBuilt + GarageQual + BsmtFinType1, 
-                        data = train_data, ntree = 300, mtry = 3)
-
-
+                          BsmtQual + TotalSF + 
+                          ExterQual + Fireplaces + 
+                          BsmtFinType1 + LotArea + MasVnrArea +
+                          OverallCond + BsmtFinSF1 + TotRmsAbvGrd +
+                          Neighborhood + TotalBath + HouseAge + RemodAge + OutdoorArea, 
+                        data = train_data, ntree = 500, mtry = 4)
 
 rf_pred = predict(rf_model, test_data)
 
-# Error medio abosluto (MAE)
-mae = mean(abs(rf_pred - test_data$SalePrice))
+mae = mean(abs(rf_pred - test_data$SalePrice)) 
 print(paste("Mean Absolute Error (MAE):", round(mae, 2)))
 
-# Error cuadrático medio (MSE)
-mse = mean((rf_pred - test_data$SalePrice)^2)
+mse = mean((rf_pred - test_data$SalePrice)^2) 
 print(paste("Mean Squared Error (MSE):", round(mse, 2)))
 
-# Raíz del error cuadrático medio (RMSE)
-rmse = sqrt(mse)
+rmse = sqrt(mse) 
 print(paste("Root Mean Squared Error (RMSE):", round(rmse, 2)))
 
-
-
-# Graficar: 
 print(rf_model)
-
-var_importancia = importance(rf_model)
-print(var_importancia)
-
 varImpPlot(rf_model)
 
 
