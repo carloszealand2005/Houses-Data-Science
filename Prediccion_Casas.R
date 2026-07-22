@@ -97,7 +97,11 @@ test_data = housesWithPrice[-train_index, ] # Datos de prueba. Los que no fueron
 
 
 set.seed(88)
-rf_model = randomForest(SalePrice ~ OverallQual + GrLivArea + GarageCars +
+
+# Predicción logaritmica
+# ANTES: SalePrice ~
+# AHORA: log(SalePrice) ~
+rf_model = randomForest(log(SalePrice) ~ OverallQual + GrLivArea + GarageCars +
                           BsmtQual + TotalSF + 
                           ExterQual + Fireplaces + 
                           BsmtFinType1 + LotArea + MasVnrArea +
@@ -105,7 +109,9 @@ rf_model = randomForest(SalePrice ~ OverallQual + GrLivArea + GarageCars +
                           Neighborhood + TotalBath + HouseAge + RemodAge + OutdoorArea, 
                         data = train_data, ntree = 500, mtry = 4)
 
-rf_pred = predict(rf_model, test_data)
+rf_pred_log = predict(rf_model, test_data)
+rf_pred = exp(rf_pred_log)
+
 
 mae = mean(abs(rf_pred - test_data$SalePrice)) 
 print(paste("Mean Absolute Error (MAE):", round(mae, 2)))
@@ -119,5 +125,84 @@ print(paste("Root Mean Squared Error (RMSE):", round(rmse, 2)))
 print(rf_model)
 varImpPlot(rf_model)
 
+# Output de la predicción comparando con el archivo que no tiene las casas 
+houses = read.csv("Proyecto kaggle/houses.csv")
+
+str(houses)
+
+# Aplicar las mismas condiciones de limpieza al dataset que no tiene el precio de las casas
+houses$MasVnrArea[is.na(houses$MasVnrArea)] = 0
+houses$GarageQual[is.na(houses$GarageQual)] = "NONE"
+houses$BsmtFinType1[is.na(houses$BsmtFinType1)] = "NONE"
+houses$Bedroom[is.na(houses$Bedroom)] = 0
+houses$GarageFinish[is.na(houses$GarageFinish)] = "No Garage"
+houses$BsmtQual[is.na(houses$BsmtQual)] = "No basement"
+
+
+sum(is.na(kaggle_pred))
+which(is.na(kaggle_pred))
+houses$Id[which(is.na(kaggle_pred))]
+
+
+# Corregir N.A del demonio de las casas
+houses$BsmtFinSF1[is.na(houses$BsmtFinSF1)] <- 0
+houses$TotalBsmtSF[is.na(houses$TotalBsmtSF)] <- 0
+houses$BsmtFullBath[is.na(houses$BsmtFullBath)] <- 0
+houses$BsmtHalfBath[is.na(houses$BsmtHalfBath)] <- 0
+
+houses$GarageCars[is.na(houses$GarageCars)] <-
+  median(houses$GarageCars, na.rm = TRUE)
+
+
+# Crear las mismas variables que se aplicaron en ingeniería de variables
+houses$TotalSF =
+  houses$TotalBsmtSF +
+  houses$X1stFlrSF +
+  houses$X2ndFlrSF
+
+houses$TotalBath =
+  houses$FullBath +
+  0.5*houses$HalfBath +
+  houses$BsmtFullBath +
+  0.5*houses$BsmtHalfBath
+
+houses$HouseAge =
+  houses$YrSold -
+  houses$YearBuilt
+
+houses$RemodAge =
+  houses$YrSold -
+  houses$YearRemodAdd
+
+houses$OutdoorArea =
+  houses$WoodDeckSF +
+  houses$OpenPorchSF +
+  houses$ScreenPorch +
+  houses$EnclosedPorch +
+  houses$PoolArea
+
+
+# Predecir
+kaggle_pred = predict(rf_model, houses)
+sum(is.na(kaggle_pred))
+which(is.na(kaggle_pred))
+houses$Id[which(is.na(kaggle_pred))]
+
+
+
+
+# Crear archivo output solo con el ID de la casa y el precio predicho
+houses_output = data.frame(
+  Id = houses$Id,
+  SalePrice = kaggle_pred
+)
+
+
+
+write.csv(
+  houses_output,
+  "houses_output.csv",
+  row.names = FALSE
+)
 
 
